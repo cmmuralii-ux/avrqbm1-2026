@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quarterly Business Monitor QBM — AVR Swarnamahal Jewelry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ivory:#FAF6EE;
+    --surface:#FFFFFF;
+    --line:#E7DFCF;
+    --ink:#2A2419;
+    --ink-soft:#6B6152;
+    --gold:#B4893A;
+    --gold-deep:#8A6423;
+    --gold-pale:#F1E3C4;
+    --gem-jewel:#C9A227;
+    --gem-coin:#B2703C;
+    --gem-silver:#8992A0;
+    --gem-diamond:#5E9BD1;
+    --gem-platinum:#9A87AC;
+    --gem-rate:#6D8F6A;
+    --good:#4C7A45;
+    --warn:#B5443C;
+    --mid:#B4893A;
+    --shadow: 0 1px 2px rgba(42,36,25,0.04), 0 8px 24px -12px rgba(42,36,25,0.14);
+  }
+ 
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(1200px 500px at 90% -10%, rgba(180,137,58,0.10), transparent 60%), var(--ivory);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 32px 60px;
+  }
+ 
+  .wrap{max-width:1360px;margin:0 auto;}
+ 
+  /* ---------- HEADER ---------- */
+  header.top{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:24px;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .logo-img{width:56px;height:56px;object-fit:contain;flex:none;}
+  .brand h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:28px;
+    letter-spacing:0.2px;
+    margin:0;
+    line-height:1.05;
+  }
+  .brand .sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    letter-spacing:0.3px;
+  }
+  .brand .sub b{color:var(--gold-deep);font-weight:600;}
+ 
+  .month-picker{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+  .month-picker label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-soft);}
+  .seg{
+    display:flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:var(--shadow);
+  }
+  .seg button{
+    border:none;background:transparent;padding:8px 16px;font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;font-weight:500;color:var(--ink-soft);border-radius:7px;cursor:pointer;transition:.15s;
+  }
+  .seg button.active{background:var(--ink);color:var(--ivory);}
+  .seg button:hover:not(.active){color:var(--ink);}
+ 
+  /* ---------- CATEGORY TABS ---------- */
+  .cat-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+  .cat-tab{
+    display:flex;align-items:center;gap:8px;
+    padding:10px 16px;border-radius:11px;border:1px solid var(--line);
+    background:var(--surface);cursor:pointer;box-shadow:var(--shadow);
+    font-size:13.5px;font-weight:600;color:var(--ink-soft);transition:.15s;
+  }
+  .cat-tab .dot{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);flex:none;}
+  .cat-tab.active{color:var(--ink);border-color:var(--gold);background:linear-gradient(180deg,#fff,var(--gold-pale) 220%);}
+  .cat-tab:hover{color:var(--ink);}
+ 
+  /* ---------- KPI ROW ---------- */
+  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px;}
+  .kpi{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+  }
+  .kpi::after{
+    content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;
+    background:var(--accent, var(--gold));opacity:0.08;transform:rotate(45deg);
+  }
+  .kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-soft);margin-bottom:8px;}
+  .kpi .val{font-family:'Fraunces',serif;font-weight:600;font-size:24px;color:var(--ink);}
+  .kpi .val span.unit{font-size:13px;font-family:'IBM Plex Sans';color:var(--ink-soft);margin-left:4px;}
+  .kpi .delta{font-size:11.5px;margin-top:6px;font-weight:600;}
+  .kpi .delta.good{color:var(--good);}
+  .kpi .delta.warn{color:var(--warn);}
+ 
+  /* ---------- MAIN GRID ---------- */
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px;align-items:stretch;}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);
+  }
+  .card h2{
+    font-family:'Fraunces',serif;font-weight:600;font-size:16.5px;margin:0 0 2px;
+  }
+  .card .card-sub{font-size:12px;color:var(--ink-soft);margin-bottom:14px;}
+ 
+  .rank-list{display:flex;flex-direction:column;gap:10px;}
+  .rank-item{
+    display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;background:#FBF8F1;
+  }
+  .rank-item .pos{
+    width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono';font-size:11px;font-weight:600;flex:none;
+  }
+  .rank-item.top .pos{background:var(--good);color:#fff;}
+  .rank-item.bottom .pos{background:var(--warn);color:#fff;}
+  .rank-item .info{flex:1;min-width:0;}
+  .rank-item .name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rank-item .bar-track{height:5px;background:#EDE6D6;border-radius:3px;margin-top:5px;overflow:hidden;}
+  .rank-item .bar-fill{height:100%;border-radius:3px;}
+  .rank-item .pct{font-family:'JetBrains Mono';font-size:12.5px;font-weight:600;flex:none;}
+ 
+  /* ---------- TABLE ---------- */
+  .table-card{margin-bottom:16px;}
+  .table-scroll{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:right;font-size:10.5px;text-transform:uppercase;letter-spacing:0.6px;color:var(--ink-soft);
+    padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap;
+  }
+  thead th:first-child, tbody td:first-child{text-align:left;}
+  thead th:hover{color:var(--ink);}
+  thead th.sorted::after{content:" ▾";color:var(--gold-deep);}
+  thead th.sorted-asc::after{content:" ▴";color:var(--gold-deep);}
+  tbody td{padding:9px 10px;text-align:right;border-bottom:1px solid #F1EBDD;font-family:'JetBrains Mono',monospace;font-size:12.5px;white-space:nowrap;}
+  tbody td:first-child{font-family:'IBM Plex Sans';font-weight:600;font-size:13px;text-align:left;}
+  tbody tr:hover{background:#FBF8F1;}
+  tbody tr.total-row td{font-weight:700;border-top:1.5px solid var(--gold);background:#FBF3DE;}
+  .pct-cell{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
+  .pct-track{width:56px;height:6px;border-radius:3px;background:#EDE6D6;overflow:hidden;}
+  .pct-fill{height:100%;border-radius:3px;}
+  .no-data-row td{text-align:center;color:var(--ink-soft);font-family:'IBM Plex Sans';padding:26px;}
+ 
+  .empty-cat{
+    padding:48px 20px;text-align:center;color:var(--ink-soft);
+  }
+  .empty-cat .glyph{font-size:30px;margin-bottom:10px;}
+  .empty-cat b{color:var(--ink);}
+ 
+  footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:28px;}
+ 
+  @media (max-width:1050px){
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+    .grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+ 
+  <header class="top">
+    <div class="brand">
+      <img src="image_84a5e6.png" alt="AVR Swarnamahal Logo" class="logo-img">
+      <div>
+        <h1>QBM Dashboard</h1>
+        <div class="sub">AVR Swarnamahal Jewelry Ltd &nbsp;·&nbsp; <b>Quarterly Business Monitor</b> — Target vs Achieved by Branch</div>
+      </div>
+    </div>
+    <div class="month-picker">
+      <label>Reporting Month</label>
+      <div class="seg" id="monthSeg"></div>
+    </div>
+  </header>
+ 
+  <div class="cat-tabs" id="catTabs"></div>
+ 
+  <div id="dashBody"></div>
+ 
+  <footer>QBM · GOLD JEWEL · COIN · SILVER · DIAMOND · PLATINUM · RATEITEM &nbsp;—&nbsp; data reflects Apr–Jun 2026 entries only</footer>
+</div>
+ 
+<script id="qbm-data" type="application/json">
+{
+  "GOLD JEWEL": {
+    "SALEM": {
+      "2026-04": {"target": 58050.03, "achieved": 27619.07, "achpct": 0.4758, "avgstk": 145834.52, "roi": 2.27},
+      "2026-05": {"target": 51598.97, "achieved": 32441.91, "achpct": 0.6287, "avgstk": 142070.41, "roi": 2.74},
+      "2026-06": {"target": 51598.98, "achieved": 32848.19, "achpct": 0.6366, "avgstk": 147032.02, "roi": 2.68}
+    },
+    "METTUR": {
+      "2026-04": {"target": 11796, "achieved": 6375.09, "achpct": 0.5404, "avgstk": 30741.95, "roi": 2.49},
+      "2026-05": {"target": 9438.01, "achieved": 4499.57, "achpct": 0.4767, "avgstk": 31894.92, "roi": 1.69},
+      "2026-06": {"target": 9437.97, "achieved": 5623.88, "achpct": 0.5959, "avgstk": 32334.08, "roi": 2.09}
+    },
+    "KALLAKURICHI": {
+      "2026-04": {"target": 12620.01, "achieved": 5650.57, "achpct": 0.4477, "avgstk": 33740.51, "roi": 2.01},
+      "2026-05": {"target": 10097.01, "achieved": 3890.96, "achpct": 0.3854, "avgstk": 34760.44, "roi": 1.34},
+      "2026-06": {"target": 10097.01, "achieved": 5579.63, "achpct": 0.5526, "avgstk": 35915.43, "roi": 1.86}
+    },
+    "KRISHNAGIRI": {
+      "2026-04": {"target": 11373, "achieved": 4140.24, "achpct": 0.3640, "avgstk": 44998.34, "roi": 1.10},
+      "2026-05": {"target": 9097.01, "achieved": 3167.03, "achpct": 0.3481, "avgstk": 47504.56, "roi": 0.80},
+      "2026-06": {"target": 9097.02, "achieved": 5383.29, "achpct": 0.5918, "avgstk": 46690.33, "roi": 1.38}
+    },
+    "HOSUR": {
+      "2026-04": {"target": 13850.01, "achieved": 4762.92, "achpct": 0.3439, "avgstk": 45585.91, "roi": 1.25},
+      "2026-05": {"target": 11081.01, "achieved": 4322.57, "achpct": 0.3901, "avgstk": 48823.98, "roi": 1.06},
+      "2026-06": {"target": 11080.98, "achieved": 5936.9, "achpct": 0.5358, "avgstk": 51050.87, "roi": 1.40}
+    },
+    "SALEM BAZAAR": {
+      "2026-04": {"target": 13709.97, "achieved": 5028.9, "achpct": 0.3668, "avgstk": 43343.58, "roi": 1.39},
+      "2026-05": {"target": 10969.97, "achieved": 4236.26, "achpct": 0.3862, "avgstk": 44042.50, "roi": 1.15},
+      "2026-06": {"target": 10969.98, "achieved": 5063.39, "achpct": 0.4616, "avgstk": 43418.26, "roi": 1.40}
+    },
+    "DHARMAPURI": {
+      "2026-04": {"target": 15822, "achieved": 8219.47, "achpct": 0.5195, "avgstk": 45949.15, "roi": 2.15},
+      "2026-05": {"target": 12655.97, "achieved": 5655.24, "achpct": 0.4468, "avgstk": 46066.65, "roi": 1.47},
+      "2026-06": {"target": 12656.01, "achieved": 7857.85, "achpct": 0.6209, "avgstk": 44746.76, "roi": 2.11}
+    },
+    "ERODE": {
+      "2026-04": {"target": 11907.96, "achieved": 4910.35, "achpct": 0.4124, "avgstk": 77290.21, "roi": 0.76},
+      "2026-05": {"target": 9523.98, "achieved": 4178.84, "achpct": 0.4388, "avgstk": 78274.84, "roi": 0.64},
+      "2026-06": {"target": 9523.98, "achieved": 4632.08, "achpct": 0.4864, "avgstk": 77571.54, "roi": 0.72}
+    },
+    "BANGLORE": {
+      "2026-04": {"target": 11877, "achieved": 6329.56, "achpct": 0.5329, "avgstk": 97332.54, "roi": 0.78},
+      "2026-05": {"target": 9504.01, "achieved": 4544.16, "achpct": 0.4781, "avgstk": 91729.97, "roi": 0.59},
+      "2026-06": {"target": 9503.97, "achieved": 7350.32, "achpct": 0.7734, "avgstk": 92620.50, "roi": 0.95}
+    },
+    "THARAMANGALAM": {
+      "2026-04": {"target": 11622.99, "achieved": 4492.33, "achpct": 0.3865, "avgstk": 33883.51, "roi": 1.59},
+      "2026-05": {"target": 9298.98, "achieved": 3969.54, "achpct": 0.4269, "avgstk": 34749.95, "roi": 1.37},
+      "2026-06": {"target": 9298.98, "achieved": 4960.51, "achpct": 0.5334, "avgstk": 33986.22, "roi": 1.75}
+    },
+    "FR ATTUR": {
+      "2026-04": {"target": 12822.99, "achieved": 4847.07, "achpct": 0.3780, "avgstk": 35615.52, "roi": 1.63},
+      "2026-05": {"target": 10255.95, "achieved": 4570.16, "achpct": 0.4456, "avgstk": 34759.20, "roi": 1.58},
+      "2026-06": {"target": 10255.98, "achieved": 5971.12, "achpct": 0.5822, "avgstk": 33377.03, "roi": 2.15}
+    },
+    "FR TIRUPATTUR": {
+      "2026-04": {"target": 12456.99, "achieved": 5627.2, "achpct": 0.4517, "avgstk": 35211.14, "roi": 1.92},
+      "2026-05": {"target": 9964.98, "achieved": 3184.19, "achpct": 0.3195, "avgstk": 34296.29, "roi": 1.11},
+      "2026-06": {"target": 9965.01, "achieved": 4831.92, "achpct": 0.4849, "avgstk": 34164.68, "roi": 1.70}
+    },
+    "RASIPURAM": {
+      "2026-04": {"target": 11275.02, "achieved": 3758.03, "achpct": 0.3333, "avgstk": 29127.96, "roi": 1.55},
+      "2026-05": {"target": 9017.00, "achieved": 3403.89, "achpct": 0.3775, "avgstk": 28774.43, "roi": 1.42},
+      "2026-06": {"target": 9017.01, "achieved": 5225.2, "achpct": 0.5795, "avgstk": 27338.58, "roi": 2.29}
+    },
+    "HARUR": {
+      "2026-04": {"target": 10957.02, "achieved": 4594.61, "achpct": 0.4193, "avgstk": 27173.65, "roi": 2.03},
+      "2026-05": {"target": 8766.99, "achieved": 2778.38, "achpct": 0.3169, "avgstk": 27754.64, "roi": 1.20},
+      "2026-06": {"target": 8766.99, "achieved": 4053.66, "achpct": 0.4624, "avgstk": 27102.15, "roi": 1.79}
+    },
+    "CHENNAI ANNA NAGAR": {
+      "2026-04": {"target": 19372.02, "achieved": 7315.85, "achpct": 0.3777, "avgstk": 90574.66, "roi": 0.97},
+      "2026-05": {"target": 15498.02, "achieved": 7668.44, "achpct": 0.4948, "avgstk": 102097.80, "roi": 0.90},
+      "2026-06": {"target": 15498.00, "achieved": 9429.82, "achpct": 0.6085, "avgstk": 104915.66, "roi": 1.08}
+    },
+    "SALEM BAZAAR 2": {
+      "2026-04": {"target": 9197.01, "achieved": 3313.81, "achpct": 0.3603, "avgstk": 40806.28, "roi": 0.97},
+      "2026-05": {"target": 9197.02, "achieved": 3288.18, "achpct": 0.3575, "avgstk": 40746.01, "roi": 0.97},
+      "2026-06": {"target": 9197.01, "achieved": 4289.05, "achpct": 0.4664, "avgstk": 39447.09, "roi": 1.30}
+    },
+    "MALLESWARAM": {
+      "2026-04": {"target": 10345.02, "achieved": 4452.89, "achpct": 0.4304, "avgstk": 52752.68, "roi": 1.01},
+      "2026-05": {"target": 8275.02, "achieved": 3984.59, "achpct": 0.4815, "avgstk": 54826.56, "roi": 0.87},
+      "2026-06": {"target": 8274.99, "achieved": 4832.83, "achpct": 0.5840, "avgstk": 56911.56, "roi": 1.02}
+    },
+    "EDAPPADI": {
+      "2026-04": {"target": 8193, "achieved": 3629.44, "achpct": 0.4430, "avgstk": 25824.43, "roi": 1.69},
+      "2026-05": {"target": 6555.04, "achieved": 2418.95, "achpct": 0.3690, "avgstk": 26475.62, "roi": 1.10},
+      "2026-06": {"target": 6555, "achieved": 3419.64, "achpct": 0.5217, "avgstk": 26475.88, "roi": 1.55}
+    },
+    "PERAMBALUR": {
+      "2026-04": {"target": 8291.01, "achieved": 4615.86, "achpct": 0.5567, "avgstk": 32568.03, "roi": 1.70},
+      "2026-05": {"target": 6631.02, "achieved": 2533.83, "achpct": 0.3821, "avgstk": 32619.06, "roi": 0.93},
+      "2026-06": {"target": 6631.02, "achieved": 3214.07, "achpct": 0.4847, "avgstk": 32398.48, "roi": 1.19}
+    }
+  },
+  "COIN": {
+    "SALEM": {
+      "2026-04": {"target": 14500.23, "achieved": 7068.16, "achpct": 0.4875, "avgstk": 3724.57, "roi": 22.77},
+      "2026-05": {"target": 11600.17, "achieved": 4860.04, "achpct": 0.4190, "avgstk": 2027.04, "roi": 28.77},
+      "2026-06": {"target": 11600.19, "achieved": 6280.98, "achpct": 0.5415, "avgstk": 1572.39, "roi": 47.93}
+    },
+    "METTUR": {
+      "2026-04": {"target": 2707.14, "achieved": 1704.01, "achpct": 0.6295, "avgstk": 684.55, "roi": 29.87},
+      "2026-05": {"target": 2165.72, "achieved": 819, "achpct": 0.3782, "avgstk": 335.68, "roi": 29.28},
+      "2026-06": {"target": 2165.73, "achieved": 1013.04, "achpct": 0.4678, "avgstk": 205.95, "roi": 59.03}
+    },
+    "KALLAKURICHI": {
+      "2026-04": {"target": 1428.87, "achieved": 943.02, "achpct": 0.6600, "avgstk": 889.04, "roi": 12.73},
+      "2026-05": {"target": 1143.09, "achieved": 432.01, "achpct": 0.3779, "avgstk": 557.53, "roi": 9.30},
+      "2026-06": {"target": 1143.09, "achieved": 618.03, "achpct": 0.5407, "avgstk": 493.43, "roi": 15.03}
+    },
+    "KRISHNAGIRI": {
+      "2026-04": {"target": 2309.28, "achieved": 1179.02, "achpct": 0.5106, "avgstk": 626.54, "roi": 22.58},
+      "2026-05": {"target": 1847.45, "achieved": 423.02, "achpct": 0.2290, "avgstk": 446.58, "roi": 11.37},
+      "2026-06": {"target": 1847.43, "achieved": 824.02, "achpct": 0.4460, "avgstk": 314.29, "roi": 31.46}
+    },
+    "HOSUR": {
+      "2026-04": {"target": 2136, "achieved": 1247, "achpct": 0.5838, "avgstk": 529.21, "roi": 28.28},
+      "2026-05": {"target": 1708.81, "achieved": 477.01, "achpct": 0.2791, "avgstk": 340.93, "roi": 16.79},
+      "2026-06": {"target": 1708.8, "achieved": 688, "achpct": 0.4026, "avgstk": 337.29, "roi": 24.48}
+    },
+    "SALEM BAZAAR": {
+      "2026-04": {"target": 2655.12, "achieved": 1405.02, "achpct": 0.5292, "avgstk": 700.48, "roi": 24.07},
+      "2026-05": {"target": 2124.09, "achieved": 556, "achpct": 0.2618, "avgstk": 562.80, "roi": 11.86},
+      "2026-06": {"target": 2124.09, "achieved": 851, "achpct": 0.4006, "avgstk": 406.58, "roi": 25.12}
+    },
+    "DHARMAPURI": {
+      "2026-04": {"target": 3906.72, "achieved": 1802.04, "achpct": 0.4613, "avgstk": 624.96, "roi": 34.60},
+      "2026-05": {"target": 3125.36, "achieved": 702.02, "achpct": 0.2246, "avgstk": 315.63, "roi": 26.69},
+      "2026-06": {"target": 3125.37, "achieved": 1042.98, "achpct": 0.3337, "avgstk": 228.32, "roi": 54.82}
+    },
+    "ERODE": {
+      "2026-04": {"target": 1967.76, "achieved": 1054.99, "achpct": 0.5361, "avgstk": 626.98, "roi": 20.19},
+      "2026-05": {"target": 1574.21, "achieved": 818.02, "achpct": 0.5196, "avgstk": 441.78, "roi": 22.22},
+      "2026-06": {"target": 1574.22, "achieved": 699.01, "achpct": 0.4440, "avgstk": 308.55, "roi": 27.19}
+    },
+    "BANGLORE": {
+      "2026-04": {"target": 1415.31, "achieved": 1570.05, "achpct": 1.1093, "avgstk": 858.45, "roi": 21.95},
+      "2026-05": {"target": 1132.24, "achieved": 541, "achpct": 0.4778, "avgstk": 583.49, "roi": 11.13},
+      "2026-06": {"target": 1132.23, "achieved": 535, "achpct": 0.4725, "avgstk": 443.27, "roi": 14.48}
+    },
+    "THARAMANGALAM": {
+      "2026-04": {"target": 2574.51, "achieved": 1540.02, "achpct": 0.5982, "avgstk": 598.15, "roi": 30.90},
+      "2026-05": {"target": 2059.61, "achieved": 844, "achpct": 0.4098, "avgstk": 341.41, "roi": 29.67},
+      "2026-06": {"target": 2059.62, "achieved": 747.02, "achpct": 0.3627, "avgstk": 209.36, "roi": 42.82}
+    },
+    "FR ATTUR": {
+      "2026-04": {"target": 2225.1, "achieved": 1457, "achpct": 0.6548, "avgstk": 661.65, "roi": 26.42},
+      "2026-05": {"target": 1780.08, "achieved": 716, "achpct": 0.4022, "avgstk": 423.35, "roi": 20.30},
+      "2026-06": {"target": 1780.08, "achieved": 1006.01, "achpct": 0.5651, "avgstk": 144.84, "roi": 83.35}
+    },
+    "FR TIRUPATTUR": {
+      "2026-04": {"target": 1538.04, "achieved": 1029, "achpct": 0.6690, "avgstk": 418.51, "roi": 29.50},
+      "2026-05": {"target": 1230.45, "achieved": 418, "achpct": 0.3397, "avgstk": 538.77, "roi": 9.31},
+      "2026-06": {"target": 1230.45, "achieved": 719.98, "achpct": 0.5851, "avgstk": 335.47, "roi": 25.75}
+    },
+    "RASIPURAM": {
+      "2026-04": {"target": 2716.62, "achieved": 1807.05, "achpct": 0.6652, "avgstk": 586.79, "roi": 36.95},
+      "2026-05": {"target": 2173.32, "achieved": 608.01, "achpct": 0.2798, "avgstk": 385.81, "roi": 18.91},
+      "2026-06": {"target": 2173.29, "achieved": 678.99, "achpct": 0.3124, "avgstk": 233.48, "roi": 34.90}
+    },
+    "HARUR": {
+      "2026-04": {"target": 1731.09, "achieved": 1395.05, "achpct": 0.8059, "avgstk": 573.18, "roi": 29.21},
+      "2026-05": {"target": 1384.86, "achieved": 419, "achpct": 0.3026, "avgstk": 456.71, "roi": 11.01},
+      "2026-06": {"target": 1384.86, "achieved": 559, "achpct": 0.4037, "avgstk": 289.39, "roi": 23.18}
+    },
+    "CHENNAI ANNA NAGAR": {
+      "2026-04": {"target": 1500.12, "achieved": 1176.01, "achpct": 0.7839, "avgstk": 1545.11, "roi": 9.13},
+      "2026-05": {"target": 1200.10, "achieved": 553.01, "achpct": 0.4608, "avgstk": 691.78, "roi": 9.59},
+      "2026-06": {"target": 1200.09, "achieved": 751.02, "achpct": 0.6258, "avgstk": 496.98, "roi": 18.13}
+    },
+    "SALEM BAZAAR 2": {
+      "2026-04": {"target": 1777.77, "achieved": 866.01, "achpct": 0.4871, "avgstk": 728.33, "roi": 14.27},
+      "2026-05": {"target": 1422.22, "achieved": 465, "achpct": 0.3270, "avgstk": 463.28, "roi": 12.04},
+      "2026-06": {"target": 1422.21, "achieved": 569.01, "achpct": 0.4001, "avgstk": 432.59, "roi": 15.78}
+    },
+    "MALLESWARAM": {
+      "2026-04": {"target": 418.14, "achieved": 587, "achpct": 1.4038, "avgstk": 807.23, "roi": 8.73},
+      "2026-05": {"target": 334.52, "achieved": 108, "achpct": 0.3228, "avgstk": 695.36, "roi": 1.86},
+      "2026-06": {"target": 334.53, "achieved": 303.01, "achpct": 0.9058, "avgstk": 573.67, "roi": 6.34}
+    },
+    "EDAPPADI": {
+      "2026-04": {"target": 2224.71, "achieved": 1381.01, "achpct": 0.6208, "avgstk": 453.44, "roi": 36.55},
+      "2026-05": {"target": 1779.77, "achieved": 500, "achpct": 0.2809, "avgstk": 330.28, "roi": 18.17},
+      "2026-06": {"target": 1779.75, "achieved": 929.98, "achpct": 0.5225, "avgstk": 354.57, "roi": 31.47}
+    },
+    "PERAMBALUR": {
+      "2026-04": {"target": 844.38, "achieved": 852, "achpct": 1.009, "avgstk": 641.76, "roi": 1.33},
+      "2026-05": {"target": 675.49, "achieved": 301.01, "achpct": 0.4456, "avgstk": 464.73, "roi": 7.77},
+      "2026-06": {"target": 675.51, "achieved": 338, "achpct": 0.5004, "avgstk": 462.81, "roi": 8.76}
+    }
+  },
+  "SILVER": {
+    "SALEM": {
+      "2026-04": {"target": 269028.0, "achieved": 189211.1, "achpct": 0.7033, "avgstk": 634594.63, "roi": 3.58},
+      "2026-05": {"target": 215222.4, "achieved": 153411.47, "achpct": 0.7128, "avgstk": 627527.51, "roi": 2.93},
+      "2026-06": {"target": 215222.4, "achieved": 146782.3, "achpct": 0.6820, "avgstk": 621151.61, "roi": 2.84}
+    },
+    "METTUR": {
+      "2026-04": {"target": 70582.68, "achieved": 50078.85, "achpct": 0.7095, "avgstk": 204474.41, "roi": 2.94},
+      "2026-05": {"target": 56466.16, "achieved": 38652.6, "achpct": 0.6845, "avgstk": 197611.69, "roi": 2.35},
+      "2026-06": {"target": 56466.15, "achieved": 36702.55, "achpct": 0.6500, "avgstk": 190209.22, "roi": 2.32}
+    },
+    "KALLAKURICHI": {
+      "2026-04": {"target": 85303.11, "achieved": 50529.38, "achpct": 0.5924, "avgstk": 200169.76, "roi": 3.03},
+      "2026-05": {"target": 68242.47, "achieved": 41949.69, "achpct": 0.6147, "avgstk": 186585.76, "roi": 2.70},
+      "2026-06": {"target": 68242.47, "achieved": 44437.34, "achpct": 0.6512, "avgstk": 168779.95, "roi": 3.16}
+    },
+    "KRISHNAGIRI": {
+      "2026-04": {"target": 89358.12, "achieved": 48824.14, "achpct": 0.5464, "avgstk": 317765.43, "roi": 1.84},
+      "2026-05": {"target": 71486.50, "achieved": 40769.85, "achpct": 0.5703, "avgstk": 304012.42, "roi": 1.61},
+      "2026-06": {"target": 71486.49, "achieved": 44139.66, "achpct": 0.6175, "avgstk": 287771.28, "roi": 1.84}
+    },
+    "HOSUR": {
+      "2026-04": {"target": 154476.42, "achieved": 74239.14, "achpct": 0.4806, "avgstk": 431859.43, "roi": 2.06},
+      "2026-05": {"target": 123581.13, "achieved": 53444.19, "achpct": 0.4325, "avgstk": 405738.61, "roi": 1.58},
+      "2026-06": {"target": 123581.13, "achieved": 60834.36, "achpct": 0.4923, "avgstk": 401415.89, "roi": 1.82}
+    },
+    "SALEM BAZAAR": {
+      "2026-04": {"target": 71512.32, "achieved": 42277.93, "achpct": 0.5912, "avgstk": 259279.01, "roi": 1.96},
+      "2026-05": {"target": 57209.85, "achieved": 40090.94, "achpct": 0.7008, "avgstk": 244021.74, "roi": 1.97},
+      "2026-06": {"target": 57209.85, "achieved": 33814.84, "achpct": 0.5911, "avgstk": 227258.42, "roi": 1.79}
+    },
+    "DHARMAPURI": {
+      "2026-04": {"target": 114947.58, "achieved": 77777.92, "achpct": 0.6766, "avgstk": 243633.45, "roi": 3.83},
+      "2026-05": {"target": 91958.06, "achieved": 55582.22, "achpct": 0.6044, "avgstk": 230115.11, "roi": 2.90},
+      "2026-06": {"target": 91958.07, "achieved": 57374.42, "achpct": 0.6239, "avgstk": 225315.26, "roi": 3.06}
+    },
+    "ERODE": {
+      "2026-04": {"target": 88479, "achieved": 46267.83, "achpct": 0.5229, "avgstk": 458746.32, "roi": 1.21},
+      "2026-05": {"target": 70783.20, "achieved": 37621.49, "achpct": 0.5315, "avgstk": 448565.07, "roi": 1.01},
+      "2026-06": {"target": 70783.20, "achieved": 38918.04, "achpct": 0.5498, "avgstk": 429608.32, "roi": 1.09}
+    },
+    "BANGLORE": {
+      "2026-04": {"target": 139442.16, "achieved": 46924.75, "achpct": 0.3365, "avgstk": 449624.44, "roi": 1.25},
+      "2026-05": {"target": 111553.72, "achieved": 33180.61, "achpct": 0.2974, "avgstk": 399255.11, "roi": 1.00},
+      "2026-06": {"target": 111553.74, "achieved": 51986.58, "achpct": 0.4660, "avgstk": 387942.52, "roi": 1.61}
+    },
+    "THARAMANGALAM": {
+      "2026-04": {"target": 82411.56, "achieved": 59272.72, "achpct": 0.7192, "avgstk": 214304.85, "roi": 3.32},
+      "2026-05": {"target": 65929.25, "achieved": 42535.37, "achpct": 0.6452, "avgstk": 196326.97, "roi": 2.60},
+      "2026-06": {"target": 65929.23, "achieved": 40778.89, "achpct": 0.6185, "avgstk": 180735.75, "roi": 2.71}
+    },
+    "FR ATTUR": {
+      "2026-04": {"target": 96824.85, "achieved": 66919.78, "achpct": 0.6911, "avgstk": 212707.57, "roi": 3.78},
+      "2026-05": {"target": 77459.89, "achieved": 56391.43, "achpct": 0.7280, "avgstk": 192188.50, "roi": 3.52},
+      "2026-06": {"target": 77459.88, "achieved": 56740.18, "achpct": 0.7325, "avgstk": 174642.38, "roi": 3.90}
+    },
+    "FR TIRUPATTUR": {
+      "2026-04": {"target": 91161.54, "achieved": 61198.64, "achpct": 0.6713, "avgstk": 184383.79, "roi": 3.98},
+      "2026-05": {"target": 72929.24, "achieved": 36396.26, "achpct": 0.4991, "avgstk": 174001.45, "roi": 2.51},
+      "2026-06": {"target": 72929.22, "achieved": 43314.06, "achpct": 0.5939, "avgstk": 158576.91, "roi": 3.28}
+    },
+    "RASIPURAM": {
+      "2026-04": {"target": 65411.97, "achieved": 41288.18, "achpct": 0.6312, "avgstk": 151225.92, "roi": 3.28},
+      "2026-05": {"target": 52329.58, "achieved": 38383.52, "achpct": 0.7335, "avgstk": 137313.44, "roi": 3.35},
+      "2026-06": {"target": 52329.60, "achieved": 33152, "achpct": 0.6335, "avgstk": 125908.10, "roi": 3.16}
+    },
+    "HARUR": {
+      "2026-04": {"target": 61196.82, "achieved": 42353.77, "achpct": 0.6921, "avgstk": 149796.54, "roi": 3.39},
+      "2026-05": {"target": 48957.43, "achieved": 33577.6, "achpct": 0.6859, "avgstk": 137177.49, "roi": 2.94},
+      "2026-06": {"target": 48957.45, "achieved": 30596.22, "achpct": 0.6250, "avgstk": 127331.90, "roi": 2.88}
+    },
+    "CHENNAI ANNA NAGAR": {
+      "2026-04": {"target": 89819.52, "achieved": 34404.03, "achpct": 0.3830, "avgstk": 355648.80, "roi": 1.16},
+      "2026-05": {"target": 71855.61, "achieved": 25428.34, "achpct": 0.3539, "avgstk": 351104.23, "roi": 0.87},
+      "2026-06": {"target": 71855.61, "achieved": 28039.24, "achpct": 0.3902, "avgstk": 343500.80, "roi": 0.98}
+    },
+    "SALEM BAZAAR 2": {
+      "2026-04": {"target": 53758.86, "achieved": 25835.3, "achpct": 0.4806, "avgstk": 237322.39, "roi": 1.31},
+      "2026-05": {"target": 43007.11, "achieved": 27143.4, "achpct": 0.6311, "avgstk": 224128.60, "roi": 1.45},
+      "2026-06": {"target": 43007.10, "achieved": 25476, "achpct": 0.5924, "avgstk": 199245.72, "roi": 1.53}
+    },
+    "MALLESWARAM": {
+      "2026-04": {"target": 77291.91, "achieved": 37245.37, "achpct": 0.4819, "avgstk": 350572.45, "roi": 1.27},
+      "2026-05": {"target": 61833.53, "achieved": 26631.3, "achpct": 0.4307, "avgstk": 335381.93, "roi": 0.95},
+      "2026-06": {"target": 61833.51, "achieved": 30379.97, "achpct": 0.4913, "avgstk": 321721.00, "roi": 1.13}
+    },
+    "EDAPPADI": {
+      "2026-04": {"target": 51701.16, "achieved": 38272.4, "achpct": 0.7403, "avgstk": 139603.41, "roi": 3.29},
+      "2026-05": {"target": 41360.91, "achieved": 30566, "achpct": 0.7390, "avgstk": 137365.42, "roi": 2.67},
+      "2026-06": {"target": 41360.91, "achieved": 26931.54, "achpct": 0.6511, "avgstk": 135280.58, "roi": 2.39}
+    },
+    "PERAMBALUR": {
+      "2026-04": {"target": 52868.43, "achieved": 32538.2, "achpct": 0.6155, "avgstk": 156181.36, "roi": 1.50},
+      "2026-05": {"target": 42294.76, "achieved": 23806.01, "achpct": 0.5629, "avgstk": 160268.43, "roi": 1.78},
+      "2026-06": {"target": 42294.75, "achieved": 26435.92, "achpct": 0.6250, "avgstk": 145892.30, "roi": 2.17}
+    }
+  },
+  "DIAMOND": {
+    "SALEM": {
+      "2026-04": {"target": 221.31, "achieved": 94.39, "achpct": 0.4265, "avgstk": 3699.16, "roi": 0.31},
+      "2026-05": {"target": 252.90, "achieved": 301.14, "achpct": 1.1908, "avgstk": 3550.43, "roi": 1.02},
+      "2026-06": {"target": 252.90, "achieved": 156.45, "achpct": 0.6186, "avgstk": 3571.96, "roi": 0.53}
+    },
+    "METTUR": {
+      "2026-04": {"target": 30, "achieved": 16.76, "achpct": 0.5586, "avgstk": 250.30, "roi": 0.80},
+      "2026-05": {"target": 34.26, "achieved": 28.02, "achpct": 0.8180, "avgstk": 228.88, "roi": 1.47},
+      "2026-06": {"target": 34.26, "achieved": 42.37, "achpct": 1.2366, "avgstk": 219.49, "roi": 2.32}
+    },
+    "KALLAKURICHI": {
+      "2026-04": {"target": 17.49, "achieved": 9.30, "achpct": 0.5316, "avgstk": 234.74, "roi": 0.48},
+      "2026-05": {"target": 19.96, "achieved": 14.31, "achpct": 0.7168, "avgstk": 237.65, "roi": 0.72},
+      "2026-06": {"target": 19.98, "achieved": 19.57, "achpct": 0.9796, "avgstk": 247.28, "roi": 0.95}
+    },
+    "KRISHNAGIRI": {
+      "2026-04": {"target": 30.15, "achieved": 8.79, "achpct": 0.2916, "avgstk": 447.73, "roi": 0.24},
+      "2026-05": {"target": 34.44, "achieved": 20.68, "achpct": 0.6004, "avgstk": 442.99, "roi": 0.56},
+      "2026-06": {"target": 34.44, "achieved": 22.25, "achpct": 0.6462, "avgstk": 365.83, "roi": 0.73}
+    },
+    "HOSUR": {
+      "2026-04": {"target": 17.82, "achieved": 7.3, "achpct": 0.4097, "avgstk": 541.74, "roi": 0.16},
+      "2026-05": {"target": 20.37, "achieved": 23.91, "achpct": 1.1739, "avgstk": 510.61, "roi": 0.56},
+      "2026-06": {"target": 20.37, "achieved": 37.51, "achpct": 1.8413, "avgstk": 524.02, "roi": 0.86}
+    },
+    "SALEM BAZAAR": {
+      "2026-04": {"target": 19.62, "achieved": 11.56, "achpct": 0.5894, "avgstk": 289.78, "roi": 0.48},
+      "2026-05": {"target": 22.44, "achieved": 14.12, "achpct": 0.6292, "avgstk": 276.92, "roi": 0.61},
+      "2026-06": {"target": 22.44, "achieved": 24.72, "achpct": 1.1014, "avgstk": 264.35, "roi": 1.12}
+    },
+    "DHARMAPURI": {
+      "2026-04": {"target": 36.54, "achieved": 15.94, "achpct": 0.4363, "avgstk": 453.12, "roi": 0.42},
+      "2026-05": {"target": 41.76, "achieved": 21.66, "achpct": 0.5186, "avgstk": 433.81, "roi": 0.60},
+      "2026-06": {"target": 41.76, "achieved": 44.37, "achpct": 1.0625, "avgstk": 404.93, "roi": 1.31}
+    },
+    "ERODE": {
+      "2026-04": {"target": 50.55, "achieved": 29.21, "achpct": 0.5778, "avgstk": 2481.29, "roi": 0.14},
+      "2026-05": {"target": 57.78, "achieved": 46.22, "achpct": 0.7999, "avgstk": 2623.59, "roi": 0.21},
+      "2026-06": {"target": 57.78, "achieved": 90.77, "achpct": 1.5709, "avgstk": 2463.64, "roi": 0.44}
+    },
+    "BANGLORE": {
+      "2026-04": {"target": 80.85, "achieved": 42.93, "achpct": 0.5310, "avgstk": 4733.57, "roi": 0.11},
+      "2026-05": {"target": 92.41, "achieved": 44.75, "achpct": 0.4843, "avgstk": 3023.43, "roi": 0.18},
+      "2026-06": {"target": 92.40, "achieved": 135.61, "achpct": 1.4677, "avgstk": 2755.03, "roi": 0.59}
+    },
+    "THARAMANGALAM": {
+      "2026-04": {"target": 21.93, "achieved": 12.05, "achpct": 0.5494, "avgstk": 225.88, "roi": 0.64},
+      "2026-05": {"target": 25.05, "achieved": 17.37, "achpct": 0.6935, "avgstk": 201.38, "roi": 1.04},
+      "2026-06": {"target": 25.05, "achieved": 38.90, "achpct": 1.5528, "avgstk": 232.11, "roi": 2.01}
+    },
+    "FR ATTUR": {
+      "2026-04": {"target": 27.42, "achieved": 11.58, "achpct": 0.4222, "avgstk": 270.68, "roi": 0.51},
+      "2026-05": {"target": 31.34, "achieved": 15.31, "achpct": 0.4884, "avgstk": 263.79, "roi": 0.70},
+      "2026-06": {"target": 31.35, "achieved": 27.61, "achpct": 0.8806, "avgstk": 247.60, "roi": 1.34}
+    },
+    "FR TIRUPATTUR": {
+      "2026-04": {"target": 30.12, "achieved": 18.80, "achpct": 0.6241, "avgstk": 442.78, "roi": 0.51},
+      "2026-05": {"target": 34.41, "achieved": 13.40, "achpct": 0.3894, "avgstk": 412.91, "roi": 0.39},
+      "2026-06": {"target": 34.41, "achieved": 39.02, "1.134": 1.134, "avgstk": 379.20, "roi": 1.23}
+    },
+    "RASIPURAM": {
+      "2026-04": {"target": 22.59, "achieved": 11.09, "achpct": 0.4909, "avgstk": 206.58, "roi": 0.64},
+      "2026-05": {"target": 25.79, "achieved": 14.36, "achpct": 0.5569, "avgstk": 204.02, "roi": 0.84},
+      "2026-06": {"target": 25.80, "achieved": 35.52, "achpct": 1.3768, "avgstk": 196.21, "roi": 2.17}
+    },
+    "HARUR": {
+      "2026-04": {"target": 21.99, "achieved": 13.48, "achpct": 0.6131, "avgstk": 210.42, "roi": 0.77},
+      "2026-05": {"target": 25.14, "achieved": 11.34, "achpct": 0.4512, "avgstk": 205.97, "roi": 0.66},
+      "2026-06": {"target": 25.14, "achieved": 37.67, "achpct": 1.4984, "avgstk": 179.56, "roi": 2.52}
+    },
+    "CHENNAI ANNA NAGAR": {
+      "2026-04": {"target": 111.84, "achieved": 34.20, "achpct": 0.3058, "avgstk": 3030.65, "roi": 0.14},
+      "2026-05": {"target": 127.81, "achieved": 63.49, "achpct": 0.4967, "avgstk": 3623.28, "roi": 0.21},
+      "2026-06": {"target": 127.80, "achieved": 111.46, "achpct": 0.8721, "avgstk": 3229.67, "roi": 0.41}
+    },
+    "SALEM BAZAAR 2": {
+      "2026-04": {"target": 16.17, "achieved": 7.58, "achpct": 0.4685, "avgstk": 260.33, "roi": 0.35},
+      "2026-05": {"target": 18.48, "achieved": 7.99, "achpct": 0.4324, "avgstk": 250.95, "roi": 0.38},
+      "2026-06": {"target": 18.48, "achieved": 23.33, "achpct": 1.2626, "avgstk": 239.79, "roi": 1.17}
+    },
+    "MALLESWARAM": {
+      "2026-04": {"target": 50.46, "achieved": 21.86, "achpct": 0.4332, "avgstk": 1134.61, "roi": 0.23},
+      "2026-05": {"target": 57.69, "achieved": 22.74, "achpct": 0.3942, "avgstk": 1122.54, "roi": 0.24},
+      "2026-06": {"target": 57.69, "achieved": 42.17, "achpct": 0.7310, "avgstk": 1084.18, "roi": 0.47}
+    },
+    "EDAPPADI": {
+      "2026-04": {"target": 15.63, "achieved": 16.49, "achpct": 1.0552, "avgstk": 191.06, "roi": 1.04},
+      "2026-05": {"target": 17.89, "achieved": 16.52, "achpct": 0.9237, "avgstk": 180.84, "roi": 1.10},
+      "2026-06": {"target": 17.88, "achieved": 28.10, "achpct": 1.5716, "avgstk": 195.01, "roi": 1.73}
+    },
+    "PERAMBALUR": {
+      "2026-04": {"target": 14.73, "achieved": 13.43, "achpct": 0.9117, "avgstk": 225.66, "roi": 1.22},
+      "2026-05": {"target": 16.83, "achieved": 12.20, "achpct": 0.7248, "avgstk": 212.63, "roi": 0.69},
+      "2026-06": {"target": 16.83, "achieved": 16.61, "achpct": 0.9871, "avgstk": 178.74, "roi": 1.12}
+    }
+  },
+  "PLATINUM": {
+    "SALEM": {
+      "2026-04": {"target": 330, "achieved": 66.28, "achpct": 0.2008, "avgstk": 2537.48, "roi": 0.50},
+      "2026-05": {"target": 263.99, "achieved": 145.7, "achpct": 0.5519, "avgstk": 2434.62, "roi": 0.72},
+      "2026-06": {"target": 264, "achieved": 155.71, "achpct": 0.5898, "avgstk": 2230.50, "roi": 0.84}
+    },
+    "METTUR": {
+      "2026-04": {"target": 72.21, "achieved": 52.65, "achpct": 0.7291, "avgstk": 515.20, "roi": 1.10},
+      "2026-05": {"target": 57.75, "achieved": 29.29, "achpct": 0.5072, "avgstk": 469.44, "roi": 0.85},
+      "2026-06": {"target": 57.75, "achieved": 27.56, "achpct": 0.4772, "avgstk": 437.06, "roi": 0.80}
+    },
+    "KALLAKURICHI": {
+      "2026-04": {"target": 72.21, "achieved": 15, "achpct": 0.2077, "avgstk": 511.43, "roi": 0.45},
+      "2026-05": {"target": 57.75, "achieved": 14.06, "achpct": 0.2435, "avgstk": 492.04, "roi": 0.40},
+      "2026-06": {"target": 57.75, "achieved": 2.17, "achpct": 0.0376, "avgstk": 483.11, "roi": 0.05}
+    },
+    "KRISHNAGIRI": {
+      "2026-04": {"target": 152.10, "achieved": 15.7, "achpct": 0.1032, "avgstk": 980.77, "roi": 0.19},
+      "2026-05": {"target": 121.68, "achieved": 45.78, "achpct": 0.3762, "avgstk": 942.81, "roi": 0.58},
+      "2026-06": {"target": 121.68, "achieved": 20.75, "achpct": 0.1705, "avgstk": 901.43, "roi": 0.28}
+    },
+    "HOSUR": {
+      "2026-04": {"target": 121.89, "achieved": 10.14, "achpct": 0.0832, "avgstk": 684.48, "roi": 0.18},
+      "2026-05": {"target": 97.53, "achieved": 18.48, "achpct": 0.1895, "avgstk": 672.40, "roi": 0.33},
+      "2026-06": {"target": 97.53, "achieved": 15.93, "achpct": 0.1633, "avgstk": 585.96, "roi": 0.33}
+    },
+    "SALEM BAZAAR": {
+      "2026-04": {"target": 71.40, "achieved": 10.71, "achpct": 0.1500, "avgstk": 664.55, "roi": 0.22},
+      "2026-05": {"target": 57.13, "achieved": 50.29, "achpct": 0.8803, "avgstk": 672.44, "roi": 0.95},
+      "2026-06": {"target": 57.12, "achieved": 6.20, "achpct": 0.1085, "avgstk": 667.54, "roi": 0.15}
+    },
+    "DHARMAPURI": {
+      "2026-04": {"target": 110.49, "achieved": 52.63, "achpct": 0.4763, "avgstk": 725.31, "roi": 0.87},
+      "2026-05": {"target": 88.41, "achieved": 14.02, "achpct": 0.1586, "avgstk": 704.51, "roi": 0.24},
+      "2026-06": {"target": 88.41, "achieved": 19.51, "achpct": 0.2207, "avgstk": 684.19, "roi": 0.34}
+    },
+    "ERODE": {
+      "2026-04": {"target": 161.61, "achieved": 25.3, "achpct": 0.1565, "avgstk": 2071.06, "roi": 0.15},
+      "2026-05": {"target": 129.27, "achieved": 34.9, "achpct": 0.2700, "avgstk": 1986.88, "roi": 0.21},
+      "2026-06": {"target": 129.27, "achieved": 87.21, "achpct": 0.6746, "avgstk": 1943.05, "roi": 0.54}
+    },
+    "BANGLORE": {
+      "2026-04": {"target": 254.61, "achieved": 35.61, "achpct": 0.1399, "avgstk": 2286.66, "roi": 0.19},
+      "2026-05": {"target": 203.67, "achieved": 76.61, "achpct": 0.3761, "avgstk": 2270.12, "roi": 0.40},
+      "2026-06": {"target": 203.67, "achieved": 105.2, "achpct": 0.5165, "avgstk": 2215.69, "roi": 0.57}
+    },
+    "THARAMANGALAM": {
+      "2026-04": {"target": 77.01, "achieved": 4.96, "achpct": 0.0644, "avgstk": 565.90, "roi": 0.12},
+      "2026-05": {"target": 61.60, "achieved": 33.29, "achpct": 0.5404, "avgstk": 549.09, "roi": 0.48},
+      "2026-06": {"target": 61.59, "achieved": 13.41, "achpct": 0.2177, "avgstk": 522.05, "roi": 0.22}
+    },
+    "FR ATTUR": {
+      "2026-04": {"target": 70.50, "achieved": 46.89, "achpct": 0.6651, "avgstk": 673.46, "roi": 0.80},
+      "2026-05": {"target": 56.39, "achieved": 29.61, "achpct": 0.5251, "avgstk": 636.60, "roi": 0.60},
+      "2026-06": {"target": 56.40, "achieved": 47.34, "achpct": 0.8394, "avgstk": 592.38, "roi": 0.90}
+    },
+    "FR TIRUPATTUR": {
+      "2026-04": {"target": 145.11, "achieved": 85.73, "achpct": 0.5908, "avgstk": 1062.41, "roi": 0.97},
+      "2026-05": {"target": 116.10, "achieved": 18.84, "achpct": 0.1623, "avgstk": 1006.30, "roi": 0.22},
+      "2026-06": {"target": 116.07, "achieved": 37.29, "achpct": 0.3213, "avgstk": 947.63, "roi": 0.47}
+    },
+    "RASIPURAM": {
+      "2026-04": {"target": 69.99, "achieved": 37.91, "achpct": 0.5416, "avgstk": 558.07, "roi": 0.70},
+      "2026-05": {"target": 55.99, "achieved": 36.72, "achpct": 0.6558, "avgstk": 523.88, "roi": 0.78},
+      "2026-06": {"target": 56.01, "achieved": 20.27, "achpct": 0.3619, "avgstk": 478.12, "roi": 0.50}
+    },
+    "HARUR": {
+      "2026-04": {"target": 69.99, "achieved": 28.54, "achpct": 0.4078, "avgstk": 584.01, "roi": 0.60},
+      "2026-05": {"target": 55.99, "achieved": 135.13, "achpct": 2.4137, "avgstk": 563.24, "roi": 1.80},
+      "2026-06": {"target": 56.01, "achieved": 14.72, "achpct": 0.2628, "avgstk": 554.83, "roi": 0.35}
+    },
+    "CHENNAI ANNA NAGAR": {
+      "2026-04": {"target": 220.29, "achieved": 103.64, "achpct": 0.4705, "avgstk": 2560.89, "roi": 0.49},
+      "2026-05": {"target": 176.23, "achieved": 14.36, "achpct": 0.1267, "avgstk": 2422.00, "roi": 0.11},
+      "2026-06": {"target": 176.25, "achieved": 74.92, "achpct": 0.4251, "avgstk": 2358.70, "roi": 0.38}
+    },
+    "SALEM BAZAAR 2": {
+      "2026-04": {"target": 75.39, "achieved": 48.72, "achpct": 0.6462, "avgstk": 651.73, "roi": 0.75},
+      "2026-05": {"target": 60.33, "achieved": 131.02, "achpct": 2.1717, "avgstk": 602.82, "roi": 1.50},
+      "2026-06": {"target": 60.33, "achieved": 6.64, "achpct": 0.1101, "avgstk": 565.76, "roi": 0.10}
+    },
+    "MALLESWARAM": {
+      "2026-04": {"target": 143.19, "achieved": 29.75, "achpct": 0.2078, "avgstk": 1419.34, "roi": 0.25},
+      "2026-05": {"target": 114.55, "achieved": 20.76, "achpct": 0.1812, "avgstk": 1346.56, "roi": 0.19},
+      "2026-06": {"target": 114.57, "achieved": 7.13, "achpct": 0.0622, "avgstk": 1272.40, "roi": 0.07}
+    },
+    "EDAPPADI": {
+      "2026-04": {"target": 68.19, "achieved": 13.39, "achpct": 0.1964, "avgstk": 555.69, "roi": 0.30},
+      "2026-05": {"target": 54.56, "achieved": 52.52, "achpct": 0.9626, "avgstk": 582.04, "roi": 0.90},
+      "2026-06": {"target": 54.57, "achieved": 34.99, "achpct": 0.6412, "avgstk": 558.10, "roi": 0.60}
+    },
+    "PERAMBALUR": {
+      "2026-04": {"target": 71.40, "achieved": 28.38, "achpct": 0.3975, "avgstk": 621.43, "roi": 0.46},
+      "2026-05": {"target": 57.13, "achieved": 10.0, "achpct": 0.1750, "avgstk": 590.14, "roi": 0.20},
+      "2026-06": {"target": 57.12, "achieved": 18.08, "achpct": 0.3165, "avgstk": 549.68, "roi": 0.35}
+    }
+  },
+  "RATEITEM": {
+    "SALEM": {
+      "2026-04": {"target": 500000, "achieved": 435911.2, "achpct": 0.8718, "avgstk": 29072664.94, "roi": 0.18},
+      "2026-05": {"target": 500000, "achieved": 460332.84, "achpct": 0.9207, "avgstk": 28465566.44, "roi": 0.19},
+      "2026-06": {"target": 500000, "achieved": 349143.72, "achpct": 0.6983, "avgstk": 23223258.59, "roi": 0.18}
+    },
+    "METTUR": {
+      "2026-04": {"target": 200000, "achieved": 159550.18, "achpct": 0.7978, "avgstk": 5299857.04, "roi": 0.36},
+      "2026-05": {"target": 200000, "achieved": 146361.01, "achpct": 0.7318, "avgstk": 4189775.65, "roi": 0.42},
+      "2026-06": {"target": 200000, "achieved": 140366.54, "achpct": 0.7018, "avgstk": 4043102.59, "roi": 0.42}
+    },
+    "KALLAKURICHI": {
+      "2026-04": {"target": 60000, "achieved": 53694.44, "achpct": 0.8949, "avgstk": 6523989.98, "roi": 0.10},
+      "2026-05": {"target": 60000, "achieved": 33979.27, "achpct": 0.5663, "avgstk": 5655080.82, "roi": 0.07},
+      "2026-06": {"target": 60000, "achieved": 51520.46, "achpct": 0.8587, "avgstk": 5373576.35, "roi": 0.12}
+    },
+    "KRISHNAGIRI": {
+      "2026-04": {"target": 100000, "achieved": 81232.23, "achpct": 0.8123, "avgstk": 7318102.05, "roi": 0.13},
+      "2026-05": {"target": 100000, "achieved": 62254.78, "achpct": 0.6225, "avgstk": 6461243.51, "roi": 0.12},
+      "2026-06": {"target": 100000, "achieved": 52531.91, "achpct": 0.5253, "avgstk": 5691876.47, "roi": 0.11}
+    },
+    "HOSUR": {
+      "2026-04": {"target": 180000, "achieved": 153144.58, "achpct": 0.8508, "avgstk": 7831091.82, "roi": 0.23},
+      "2026-05": {"target": 180000, "achieved": 116666.32, "achpct": 0.6481, "avgstk": 6653054.73, "roi": 0.21},
+      "2026-06": {"target": 180000, "achieved": 131716.68, "achpct": 0.7318, "avgstk": 6480420.55, "roi": 0.24}
+    },
+    "SALEM BAZAAR": {
+      "2026-04": {"target": 120000, "achieved": 96706.56, "achpct": 0.8059, "avgstk": 6113570.69, "roi": 0.19},
+      "2026-05": {"target": 120000, "achieved": 90398.56, "achpct": 0.7533, "avgstk": 5199817.71, "roi": 0.21},
+      "2026-06": {"target": 120000, "achieved": 76202.15, "achpct": 0.6350, "avgstk": 4899966.33, "roi": 0.19}
+    },
+    "DHARMAPURI": {
+      "2026-04": {"target": 150000, "achieved": 132058.52, "achpct": 0.8804, "avgstk": 9090354.84, "roi": 0.17},
+      "2026-05": {"target": 150000, "achieved": 133753.05, "achpct": 0.8917, "avgstk": 7300882.02, "roi": 0.22},
+      "2026-06": {"target": 150000, "achieved": 76173.19, "achpct": 0.5078, "avgstk": 6084433.37, "roi": 0.15}
+    },
+    "ERODE": {
+      "2026-04": {"target": 120000, "achieved": 96176.48, "achpct": 0.8015, "avgstk": 21875096.22, "roi": 0.05},
+      "2026-05": {"target": 120000, "achieved": 111626.38, "achpct": 0.9302, "avgstk": 16680224.41, "roi": 0.08},
+      "2026-06": {"target": 120000, "achieved": 87400.57, "achpct": 0.7283, "avgstk": 13796555.34, "roi": 0.08}
+    },
+    "BANGLORE": {
+      "2026-04": {"target": 300000, "achieved": 253236.44, "achpct": 0.8441, "avgstk": 8631206.62, "roi": 0.35},
+      "2026-05": {"target": 300000, "achieved": 210387.77, "achpct": 0.7013, "avgstk": 7594369.36, "roi": 0.33},
+      "2026-06": {"target": 300000, "achieved": 99035.83, "achpct": 0.3301, "avgstk": 6361144.69, "roi": 0.19}
+    },
+    "THARAMANGALAM": {
+      "2026-04": {"target": 90000, "achieved": 73384.43, "achpct": 0.8154, "avgstk": 6217688.60, "roi": 0.14},
+      "2026-05": {"target": 90000, "achieved": 98406.43, "achpct": 1.0934, "avgstk": 5173041.59, "roi": 0.23},
+      "2026-06": {"target": 90000, "achieved": 48805.79, "achpct": 0.5423, "avgstk": 4528718.31, "roi": 0.13}
+    },
+    "FR ATTUR": {
+      "2026-04": {"target": 130000, "achieved": 111871.13, "achpct": 0.8605, "avgstk": 6075968.91, "roi": 0.22},
+      "2026-05": {"target": 130000, "achieved": 138364.00, "achpct": 1.0643, "avgstk": 4932367.34, "roi": 0.34},
+      "2026-06": {"target": 130000, "achieved": 97510.21, "achpct": 0.7501, "avgstk": 4687041.61, "roi": 0.25}
+    },
+    "FR TIRUPATTUR": {
+      "2026-04": {"target": 100000, "achieved": 85354.95, "achpct": 0.8535, "avgstk": 6176112.08, "roi": 0.17},
+      "2026-05": {"target": 100000, "achieved": 26343.00, "achpct": 0.2634, "avgstk": 4937870.13, "roi": 0.06},
+      "2026-06": {"target": 100000, "achieved": 75192.76, "achpct": 0.7519, "avgstk": 5014439.25, "roi": 0.18}
+    },
+    "RASIPURAM": {
+      "2026-04": {"target": 50000, "achieved": 37153.87, "achpct": 0.7431, "avgstk": 5586678.38, "roi": 0.08},
+      "2026-05": {"target": 50000, "achieved": 89044.35, "achpct": 1.7809, "avgstk": 4483322.29, "roi": 0.24},
+      "2026-06": {"target": 50000, "achieved": 58601.62, "achpct": 1.1720, "avgstk": 4280404.61, "roi": 0.16}
+    },
+    "HARUR": {
+      "2026-04": {"target": 80000, "achieved": 71783.51, "achpct": 0.8973, "avgstk": 5110489.71, "roi": 0.17},
+      "2026-05": {"target": 80000, "achieved": 80666.79, "achpct": 1.0083, "avgstk": 4150397.04, "roi": 0.23},
+      "2026-06": {"target": 80000, "achieved": 72991.66, "achpct": 0.9124, "avgstk": 4027651.45, "roi": 0.22}
+    },
+    "CHENNAI ANNA NAGAR": {
+      "2026-04": {"target": 250000, "achieved": 225662.23, "achpct": 0.9026, "avgstk": 15456904.71, "roi": 0.18},
+      "2026-05": {"target": 250000, "achieved": 370641.15, "achpct": 1.4826, "avgstk": 13797147.83, "roi": 0.32},
+      "2026-06": {"target": 250000, "achieved": 259809.74, "achpct": 1.0392, "avgstk": 13237406.01, "roi": 0.24}
+    },
+    "SALEM BAZAAR 2": {
+      "2026-04": {"target": 60000, "achieved": 53788.36, "achpct": 0.8965, "avgstk": 5728121.44, "roi": 0.11},
+      "2026-05": {"target": 60000, "achieved": 60841.73, "achpct": 1.0140, "avgstk": 5101430.74, "roi": 0.14},
+      "2026-06": {"target": 60000, "achieved": 74155.63, "achpct": 1.2359, "avgstk": 4312121.72, "roi": 0.21}
+    },
+    "MALLESWARAM": {
+      "2026-04": {"target": 200000, "achieved": 179409.66, "achpct": 0.8970, "avgstk": 6880936.77, "roi": 0.31},
+      "2026-05": {"target": 200000, "achieved": 299530.26, "achpct": 1.4977, "avgstk": 5747140.78, "roi": 0.63},
+      "2026-06": {"target": 200000, "achieved": 112954.14, "achpct": 0.5648, "avgstk": 5291825.24, "roi": 0.26}
+    },
+    "EDAPPADI": {
+      "2026-04": {"target": 70000, "achieved": 63070.91, "achpct": 0.9010, "avgstk": 5373385.30, "roi": 0.14},
+      "2026-05": {"target": 70000, "achieved": 119217.54, "achpct": 1.7031, "avgstk": 4343455.50, "roi": 0.33},
+      "2026-06": {"target": 70000, "achieved": 41142.85, "achpct": 0.5878, "avgstk": 3935470.77, "roi": 0.13}
+    },
+    "PERAMBALUR": {
+      "2026-04": {"target": 70000, "achieved": 61011.08, "achpct": 0.8716, "avgstk": 5767230.17, "roi": 0.11},
+      "2026-05": {"target": 70000, "achieved": 61905.24, "achpct": 0.8844, "avgstk": 4611299.71, "roi": 0.16},
+      "2026-06": {"target": 70000, "achieved": 63845.02, "achpct": 0.9121, "avgstk": 4193290.42, "roi": 0.18}
+    }
+  }
+}
+</script>
+<script>
+const DATA = JSON.parse(document.getElementById('qbm-data').textContent);
+ 
+const CATS = [
+  { key: 'GOLD JEWEL', label: 'Gold Jewel', color: '#C9A227', unit: 'g' },
+  { key: 'COIN',       label: 'Coin',       color: '#B2703C', unit: 'g' },
+  { key: 'SILVER',     label: 'Silver',     color: '#8992A0', unit: 'g' },
+  { key: 'DIAMOND',    label: 'Diamond',    color: '#5E9BD1', unit: 'ct' },
+  { key: 'PLATINUM',   label: 'Platinum',   color: '#9A87AC', unit: 'g' },
+  { key: 'RATEITEM',   label: 'Rate Item',  color: '#6D8F6A', unit: '' },
+];
+ 
+const MONTHS = [
+  { key: '2026-04', label: 'Apr 2026' },
+  { key: '2026-05', label: 'May 2026' },
+  { key: '2026-06', label: 'Jun 2026' },
+  { key: '3M-CONS', label: 'Consolidated' },
+];
+ 
+let state = { cat: 'GOLD JEWEL', month: '2026-04', sortCol: 'achpct', sortDir: 'desc' };
+ 
+const EXCLUDED_ROWS = new Set(['Total']);
+ 
+function fmtNum(n, decimals = 0) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return n.toLocaleString('en-IN', { maximumFractionDigits: decimals, minimumFractionDigits: decimals });
+}
+function fmtPct(n) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return (n * 100).toFixed(1) + '%';
+}
+function pctColor(p) {
+  if (p === null || p === undefined || isNaN(p)) return '#B9AF98';
+  if (p >= 0.6) return '#4C7A45';
+  if (p >= 0.4) return '#B4893A';
+  return '#B5443C';
+}
+ 
+function getCatData() { return DATA[state.cat] || {}; }
+ 
+function branchRows() {
+  const cd = getCatData();
+  const rows = [];
+  
+  Object.keys(cd).forEach(branch => {
+    if (EXCLUDED_ROWS.has(branch)) return;
+    
+    if (state.month === '3M-CONS') {
+      let totalTarget = 0, totalAchieved = 0, sumStk = 0, stkCount = 0, sumRoi = 0, roiCount = 0;
+      const targetMonths = ['2026-04', '2026-05', '2026-06'];
+      
+      targetMonths.forEach(m => {
+        const entry = cd[branch][m];
+        if (entry) {
+          totalTarget += entry.target || 0;
+          totalAchieved += entry.achieved || 0;
+          if (entry.avgstk) { sumStk += entry.avgstk; stkCount++; }
+          if (entry.roi) { sumRoi += entry.roi; roiCount++; }
+        }
+      });
+      
+      if (totalTarget > 0 || totalAchieved > 0) {
+        rows.push({
+          branch,
+          target: totalTarget,
+          achieved: totalAchieved,
+          achpct: totalTarget > 0 ? (totalAchieved / totalTarget) : 0,
+          avgstk: stkCount > 0 ? (sumStk / stkCount) : 0,
+          roi: roiCount > 0 ? (sumRoi / roiCount) : 0
+        });
+      }
+    } else {
+      const m = cd[branch][state.month];
+      if (!m) return;
+      if ((m.target === null || m.target === undefined) && (m.achieved === null || m.achieved === undefined)) return;
+      rows.push({ branch, ...m });
+    }
+  });
+  return rows;
+}
+ 
+function totalRow() {
+  const rows = branchRows();
+  if(!rows.length) return null;
+  
+  let target = 0, achieved = 0, avgstk = 0, roiSum = 0, roiCount = 0;
+  rows.forEach(r => {
+    target += (r.target || 0);
+    achieved += (r.achieved || 0);
+    avgstk += (r.avgstk || 0);
+    if(r.roi !== null && r.roi !== undefined) {
+      roiSum += r.roi;
+      roiCount++;
+    }
+  });
+  return {
+    target,
+    achieved,
+    achpct: target > 0 ? (achieved / target) : 0,
+    avgstk: avgstk,
+    roi: roiCount > 0 ? (roiSum / roiCount) : 0
+  };
+}
+ 
+function buildMonthSeg() {
+  const seg = document.getElementById('monthSeg');
+  seg.innerHTML = '';
+  MONTHS.forEach(m => {
+    const b = document.createElement('button');
+    b.textContent = m.label;
+    if (m.key === state.month) b.classList.add('active');
+    b.onclick = () => { state.month = m.key; render(); };
+    seg.appendChild(b);
+  });
+}
+ 
+function buildCatTabs() {
+  const wrap = document.getElementById('catTabs');
+  wrap.innerHTML = '';
+  CATS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'cat-tab' + (c.key === state.cat ? ' active' : '');
+    el.innerHTML = `<span class="dot" style="background:${c.color}"></span>${c.label}`;
+    el.onclick = () => { state.cat = c.key; state.sortCol = 'achpct'; state.sortDir = 'desc'; render(); };
+    wrap.appendChild(el);
+  });
+}
+ 
+let barChart = null;
+ 
+function render() {
+  buildMonthSeg();
+  buildCatTabs();
+  const body = document.getElementById('dashBody');
+  const rows = branchRows();
+  const total = totalRow();
+  const catMeta = CATS.find(c => c.key === state.cat);
+ 
+  if (!rows.length || !total) {
+    body.innerHTML = `
+      <div class="card empty-cat">
+        <div class="glyph">◆</div>
+        <div><b>${catMeta.label}</b> has no recorded performance data for ${MONTHS.find(m=>m.key===state.month).label}.</div>
+        <div style="font-size:12px;margin-top:4px;">Try a different month or category above.</div>
+      </div>`;
+    return;
+  }
+ 
+  body.innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi" style="--accent:${catMeta.color}">
+        <div class="lbl">Total Target</div>
+        <div class="val">${fmtNum(total.target, 0)}</div>
+      </div>
+      <div class="kpi" style="--accent:${catMeta.color}">
+        <div class="lbl">Total Achieved</div>
+        <div class="val">${fmtNum(total.achieved, 0)}</div>
+      </div>
+      <div class="kpi" style="--accent:${catMeta.color}">
+        <div class="lbl">Achievement %</div>
+        <div class="val" style="color:${pctColor(total.achpct)}">${fmtPct(total.achpct)}</div>
+      </div>
+      <div class="kpi" style="--accent:${catMeta.color}">
+        <div class="lbl">${state.month === '3M-CONS' ? 'Avg. Quarterly Stock' : 'Total Stock'}</div>
+        <div class="val">${fmtNum(total.avgstk, 0)}</div>
+      </div>
+      <div class="kpi" style="--accent:${catMeta.color}">
+        <div class="lbl">Avg ROI</div>
+        <div class="val">${fmtNum(total.roi, 2)}<span class="unit">×</span></div>
+      </div>
+    </div>
+ 
+    <div class="grid">
+      <div class="card">
+        <h2>Performance Distribution</h2>
+        <div class="card-sub">Top 15 branches by target scale</div>
+        <div style="position:relative;height:240px;"><canvas id="barCanvas"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Branch Leaderboard</h2>
+        <div class="card-sub">Ranked by achievement %</div>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+    </div>
+ 
+    <div class="card table-card">
+      <h2>Branch Performance — ${catMeta.label}</h2>
+      <div class="card-sub">Click a column header to sort</div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-col="branch">Branch</th>
+              <th data-col="target">Target</th>
+              <th data-col="achieved">Achieved</th>
+              <th data-col="achpct">Ach %</th>
+              <th data-col="avgstk">${state.month === '3M-CONS' ? 'Avg. Stock' : 'Avg. Stock'}</th>
+              <th data-col="roi">ROI</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  `;
+ 
+  renderRankList(rows);
+  renderTable(rows, total);
+  renderBarChart(rows, catMeta);
+  attachSortHandlers(rows, total);
+}
+ 
+function renderRankList(rows) {
+  const sorted = [...rows].filter(r => r.achpct !== null && r.achpct !== undefined).sort((a, b) => b.achpct - a.achpct);
+  const top = sorted.slice(0, 3);
+  const bottom = sorted.slice(-3).reverse();
+  const list = document.getElementById('rankList');
+  list.innerHTML = '';
+ 
+  function item(r, i, isTop) {
+    const color = isTop ? '#4C7A45' : '#B5443C';
+    const div = document.createElement('div');
+    div.className = 'rank-item ' + (isTop ? 'top' : 'bottom');
+    div.innerHTML = `
+      <div class="pos">${isTop ? i + 1 : '!'}</div>
+      <div class="info">
+        <div class="name">${r.branch}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, r.achpct*100)}%;background:${color}"></div></div>
+      </div>
+      <div class="pct" style="color:${color}">${fmtPct(r.achpct)}</div>
+    `;
+    return div;
+  }
+  const heading1 = document.createElement('div');
+  heading1.style.cssText = 'font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:#6B6152;margin-top:2px;';
+  heading1.textContent = 'Top performers';
+  list.appendChild(heading1);
+  top.forEach((r, i) => list.appendChild(item(r, i, true)));
+ 
+  const heading2 = document.createElement('div');
+  heading2.style.cssText = 'font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:#6B6152;margin-top:8px;';
+  heading2.textContent = 'Needs attention';
+  list.appendChild(heading2);
+  bottom.forEach((r, i) => list.appendChild(item(r, i, false)));
+}
+ 
+function renderTable(rows, total) {
+  const tbody = document.getElementById('tblBody');
+  const sorted = [...rows].sort((a, b) => {
+    let av = a[state.sortCol], bv = b[state.sortCol];
+    if (state.sortCol === 'branch') {
+      return state.sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    }
+    av = (av === null || av === undefined) ? -Infinity : av;
+    bv = (bv === null || bv === undefined) ? -Infinity : bv;
+    return state.sortDir === 'asc' ? av - bv : bv - av;
+  });
+ 
+  tbody.innerHTML = '';
+  sorted.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.branch}</td>
+      <td>${fmtNum(r.target, 0)}</td>
+      <td>${fmtNum(r.achieved, 0)}</td>
+      <td><div class="pct-cell"><div class="pct-track"><div class="pct-fill" style="width:${r.achpct?Math.min(100,r.achpct*100):0}%;background:${pctColor(r.achpct)}"></div></div><span style="color:${pctColor(r.achpct)}">${fmtPct(r.achpct)}</span></div></td>
+      <td>${fmtNum(r.avgstk, 0)}</td>
+      <td>${fmtNum(r.roi, 2)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+ 
+  if (total) {
+    const tr = document.createElement('tr');
+    tr.className = 'total-row';
+    tr.innerHTML = `
+      <td>Total</td>
+      <td>${fmtNum(total.target, 0)}</td>
+      <td>${fmtNum(total.achieved, 0)}</td>
+      <td><div class="pct-cell"><span style="color:${pctColor(total.achpct)}">${fmtPct(total.achpct)}</span></div></td>
+      <td>${fmtNum(total.avgstk, 0)}</td>
+      <td>${fmtNum(total.roi, 2)}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+ 
+  document.querySelectorAll('thead th').forEach(th => {
+    th.classList.remove('sorted', 'sorted-asc');
+    if (th.dataset.col === state.sortCol) {
+      th.classList.add(state.sortDir === 'desc' ? 'sorted' : 'sorted-asc');
+    }
+  });
+}
+ 
+function attachSortHandlers(rows, total) {
+  document.querySelectorAll('thead th').forEach(th => {
+    th.onclick = () => {
+      const col = th.dataset.col;
+      if (state.sortCol === col) {
+        state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortCol = col;
+        state.sortDir = 'desc';
+      }
+      renderTable(rows, total);
+    };
+  });
+}
+ 
+function renderBarChart(rows, catMeta) {
+  const sorted = [...rows].sort((a, b) => (b.target || 0) - (a.target || 0)).slice(0, 15);
+  const ctx = document.getElementById('barCanvas').getContext('2d');
+  if (barChart) barChart.destroy();
+  barChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: sorted.map(r => r.branch),
+      datasets: [
+        {
+          label: 'Target',
+          data: sorted.map(r => r.target),
+          backgroundColor: '#E7DFCF',
+          borderRadius: 4,
+          barPercentage: 0.75,
+        },
+        {
+          label: 'Achieved',
+          data: sorted.map(r => r.achieved),
+          backgroundColor: catMeta.color,
+          borderRadius: 4,
+          barPercentage: 0.75,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { font: { family: 'IBM Plex Sans', size: 11 }, boxWidth: 12 } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${ctx.dataset.label}: ${Number(ctx.raw).toLocaleString('en-IN', {maximumFractionDigits:0})}`
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { font: { size: 10 }, maxRotation: 60, minRotation: 40 }, grid: { display: false } },
+        y: { ticks: { font: { size: 10 } }, grid: { color: '#F1EBDD' } },
+      },
+    },
+  });
+}
+ 
+render();
+</script>
+</body>
+</html>
